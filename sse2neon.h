@@ -206,10 +206,7 @@ FORCE_INLINE int64_t sse2neon_recast_f64_s64(double val)
 #define _sse2neon_return(ret) return ret
 #endif
 
-#define _sse2neon_init(...) \
-    {                       \
-        __VA_ARGS__         \
-    }
+#define _sse2neon_init(...) {__VA_ARGS__}
 
 /* Compiler barrier */
 #if defined(_MSC_VER) && !defined(__clang__)
@@ -8255,8 +8252,8 @@ static uint16_t _sse2neon_cmp_word_equal_each(__m128i a,
 
 #define SSE2NEON_AGGREGATE_EQUAL_ORDER_IMPL(size, number_of_lanes, data_type)  \
     static uint16_t                                                            \
-        _sse2neon_aggregate_equal_ordered_##size##x##number_of_lanes(          \
-            int bound, int la, int lb, __m128i mtx[16])                        \
+    _sse2neon_aggregate_equal_ordered_##size##x##number_of_lanes(              \
+        int bound, int la, int lb, __m128i mtx[16])                            \
     {                                                                          \
         uint16_t res = 0;                                                      \
         uint16_t m1 = _sse2neon_static_cast(                                   \
@@ -8362,8 +8359,7 @@ FORCE_INLINE uint16_t _sse2neon_sido_negative(int res,
         break;
     }
 
-    return _sse2neon_static_cast(uint16_t,
-                                 res & ((bound == 8) ? 0xFF : 0xFFFF));
+    return _sse2neon_static_cast(uint16_t, res &((bound == 8) ? 0xFF : 0xFFFF));
 }
 
 FORCE_INLINE int _sse2neon_clz(unsigned int x)
@@ -8935,8 +8931,7 @@ FORCE_INLINE __m128i _mm_aesenc_si128(__m128i a, __m128i RoundKey)
         _sse2neon_reinterpret_cast(
             uint8x16_t,
             ((_sse2neon_reinterpret_cast(int8x16_t, v) >> 7) & 0x1b));
-    w ^= _sse2neon_reinterpret_cast(
-        uint8x16_t, vrev32q_u16(_sse2neon_reinterpret_cast(uint16x8_t, v)));
+    w ^= vreinterpretq_u8_u16(vrev32q_u16(vreinterpretq_u16_u8(v)));
     w ^= vqtbl1q_u8(v ^ w, vld1q_u8(ror32by8));
 
     /* add round key */
@@ -9027,22 +9022,15 @@ FORCE_INLINE __m128i _mm_aesdec_si128(__m128i a, __m128i RoundKey)
 
     // inverse mix columns
     // multiplying 'v' by 4 in GF(2^8)
-    w = (v << 1) ^
-        _sse2neon_reinterpret_cast(
-            uint8x16_t, (_sse2neon_reinterpret_cast(int8x16_t, v) >> 7) & 0x1b);
-    w = (w << 1) ^
-        _sse2neon_reinterpret_cast(
-            uint8x16_t, (_sse2neon_reinterpret_cast(int8x16_t, w) >> 7) & 0x1b);
+    w = (v << 1) ^ vreinterpretq_u8_s8((vreinterpretq_s8_u8(v) >> 7) & 0x1b);
+    w = (w << 1) ^ vreinterpretq_u8_s8((vreinterpretq_s8_u8(w) >> 7) & 0x1b);
     v ^= w;
-    v ^= _sse2neon_reinterpret_cast(
-        uint8x16_t, vrev32q_u16(_sse2neon_reinterpret_cast(uint16x8_t, w)));
+    v ^= vreinterpretq_u8_s8(vrev32q_u8(vreinterpretq_s8_u8(w)));
 
     w = (v << 1) ^
-        _sse2neon_reinterpret_cast(
-            uint8x16_t, (_sse2neon_reinterpret_cast(int8x16_t, v) >> 7) &
+        vreinterpretq_u8_s8((vreinterpretq_s8_u8(v) >> 7) &
                             0x1b);  // multiplying 'v' by 2 in GF(2^8)
-    w ^= _sse2neon_reinterpret_cast(
-        uint8x16_t, vrev32q_u16(_sse2neon_reinterpret_cast(uint16x8_t, v)));
+    w ^= vreinterpretq_u8_s8(vrev32q_u16(vreinterpretq_s8_u8(v)));
     w ^= vqtbl1q_u8(v ^ w, vld1q_u8(ror32by8));
 
     // add round key
@@ -9180,22 +9168,14 @@ FORCE_INLINE __m128i _mm_aesimc_si128(__m128i a)
     uint8x16_t w;
 
     // multiplying 'v' by 4 in GF(2^8)
-    w = (v << 1) ^
-        _sse2neon_reinterpret_cast(
-            uint8x16_t, (_sse2neon_reinterpret_cast(int8x16_t, v) >> 7) & 0x1b);
-    w = (w << 1) ^
-        _sse2neon_reinterpret_cast(
-            uint8x16_t, (_sse2neon_reinterpret_cast(int8x16_t, w) >> 7) & 0x1b);
+    w = (v << 1) ^ vreinterpretq_u8_s8((vreinterpretq_s8_u8(v) >> 7) & 0x1b);
+    w = (w << 1) ^ vreinterpretq_u8_s8((vreinterpretq_s8_u8(w) >> 7) & 0x1b);
     v ^= w;
-    v ^= _sse2neon_reinterpret_cast(
-        uint8x16_t, vrev32q_u16(_sse2neon_reinterpret_cast(uint16x8_t, w)));
+    v ^= vreinterpretq_u8_u16(vrev32q_u16(vreinterpretq_u16_u8(w)));
 
     // multiplying 'v' by 2 in GF(2^8)
-    w = (v << 1) ^
-        _sse2neon_reinterpret_cast(
-            uint8x16_t, (_sse2neon_reinterpret_cast(int8x16_t, v) >> 7) & 0x1b);
-    w ^= _sse2neon_reinterpret_cast(
-        uint8x16_t, vrev32q_u16(_sse2neon_reinterpret_cast(uint16x8_t, v)));
+    w = (v << 1) ^ vreinterpretq_u8_s8((vreinterpretq_s8_u8(v) >> 7) & 0x1b);
+    w ^= vreinterpretq_u8_u16(vrev32q_u16(vreinterpretq_u16_u8(v)));
     w ^= vqtbl1q_u8(v ^ w, vld1q_u8(ror32by8));
     return vreinterpretq_m128i_u8(w);
 
